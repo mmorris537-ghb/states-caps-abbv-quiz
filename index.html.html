@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All 50 States Quiz - Randomized</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    .instructions {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .options {
+      text-align: center;
+      margin: 20px 0;
+    }
+    select {
+      padding: 8px 12px;
+      margin: 0 10px;
+      border: 2px solid #bdc3c7;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th {
+      background-color: #3498db;
+      color: white;
+      padding: 12px;
+      text-align: center;
+      font-weight: bold;
+      border: 2px solid #2980b9;
+    }
+    td {
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #ddd;
+      vertical-align: middle;
+    }
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    tr:hover {
+      background-color: #e8f4f8;
+    }
+    input[type="text"] {
+      width: 95%;
+      padding: 6px;
+      border: 2px solid #bdc3c7;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus {
+      border-color: #3498db;
+      outline: none;
+      background-color: #fff;
+    }
+    .buttons {
+      text-align: center;
+      margin: 30px 0;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 0 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .score {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #2c3e50;
+    }
+    .correct {
+      background-color: #d4edda !important;
+      border-color: #c3e6cb !important;
+    }
+    .incorrect {
+      background-color: #f8d7da !important;
+      border-color: #f5c6cb !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>All 50 States Quiz - Randomized</h1>
+    <p class="instructions">Each time you refresh or click "New Quiz", you'll get different questions with random blanks!</p>
+
+    <div class="options">
+      <label>Number of questions:</label>
+      <select id="questionCount">
+        <option value="10">10 questions</option>
+        <option value="15" selected>15 questions</option>
+        <option value="20">20 questions</option>
+        <option value="25">25 questions</option>
+        <option value="50">All 50 states</option>
+      </select>
+    </div>
+
+    <table id="quizTable">
+      <thead>
+        <tr><th>State</th><th>Capital</th><th>Abbreviation</th></tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Questions will be generated here -->
+      </tbody>
+    </table>
+
+    <div class="buttons">
+      <button onclick="checkAnswers()">Check Answers</button>
+      <button onclick="clearAll()">Clear All</button>
+      <button onclick="newQuiz()">New Quiz</button>
+      <button onclick="showAnswers()">Show Answers</button>
+    </div>
+
+    <div id="score" class="score"></div>
+  </div>
+
+  <script>
+    // All 50 states data
+    const allStates = [
+      ["Alabama", "Montgomery", "AL"],
+      ["Alaska", "Juneau", "AK"],
+      ["Arizona", "Phoenix", "AZ"],
+      ["Arkansas", "Little Rock", "AR"],
+      ["California", "Sacramento", "CA"],
+      ["Colorado", "Denver", "CO"],
+      ["Connecticut", "Hartford", "CT"],
+      ["Delaware", "Dover", "DE"],
+      ["Florida", "Tallahassee", "FL"],
+      ["Georgia", "Atlanta", "GA"],
+      ["Hawaii", "Honolulu", "HI"],
+      ["Idaho", "Boise", "ID"],
+      ["Illinois", "Springfield", "IL"],
+      ["Indiana", "Indianapolis", "IN"],
+      ["Iowa", "Des Moines", "IA"],
+      ["Kansas", "Topeka", "KS"],
+      ["Kentucky", "Frankfort", "KY"],
+      ["Louisiana", "Baton Rouge", "LA"],
+      ["Maine", "Augusta", "ME"],
+      ["Maryland", "Annapolis", "MD"],
+      ["Massachusetts", "Boston", "MA"],
+      ["Michigan", "Lansing", "MI"],
+      ["Minnesota", "Saint Paul", "MN"],
+      ["Mississippi", "Jackson", "MS"],
+      ["Missouri", "Jefferson City", "MO"],
+      ["Montana", "Helena", "MT"],
+      ["Nebraska", "Lincoln", "NE"],
+      ["Nevada", "Carson City", "NV"],
+      ["New Hampshire", "Concord", "NH"],
+      ["New Jersey", "Trenton", "NJ"],
+      ["New Mexico", "Santa Fe", "NM"],
+      ["New York", "Albany", "NY"],
+      ["North Carolina", "Raleigh", "NC"],
+      ["North Dakota", "Bismarck", "ND"],
+      ["Ohio", "Columbus", "OH"],
+      ["Oklahoma", "Oklahoma City", "OK"],
+      ["Oregon", "Salem", "OR"],
+      ["Pennsylvania", "Harrisburg", "PA"],
+      ["Rhode Island", "Providence", "RI"],
+      ["South Carolina", "Columbia", "SC"],
+      ["South Dakota", "Pierre", "SD"],
+      ["Tennessee", "Nashville", "TN"],
+      ["Texas", "Austin", "TX"],
+      ["Utah", "Salt Lake City", "UT"],
+      ["Vermont", "Montpelier", "VT"],
+      ["Virginia", "Richmond", "VA"],
+      ["Washington", "Olympia", "WA"],
+      ["West Virginia", "Charleston", "WV"],
+      ["Wisconsin", "Madison", "WI"],
+      ["Wyoming", "Cheyenne", "WY"]
+    ];
+
+    let currentQuiz = [];
+    let currentAnswers = {};
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function generateQuiz() {
+      const questionCount = parseInt(document.getElementById('questionCount').value);
+      const tableBody = document.getElementById('tableBody');
+
+      // Clear previous quiz
+      tableBody.innerHTML = '';
+      currentQuiz = [];
+      currentAnswers = {};
+
+      // Shuffle states and take requested number
+      const shuffledStates = shuffleArray(allStates).slice(0, questionCount);
+
+      shuffledStates.forEach((stateData, index) => {
+        const [state, capital, abbreviation] = stateData;
+        const row = document.createElement('tr');
+
+        // Randomly choose which column to hide (0=state,1=capital,2=abbreviation)
+        const hiddenColumn = Math.floor(Math.random() * 3);
+
+        let stateCell, capitalCell, abbreviationCell;
+        let questionId = `q${index}`;
+
+        if (hiddenColumn === 0) {
+          stateCell = `<input type="text" id="${questionId}" placeholder="Enter state">`;
+          capitalCell = capital;
+          abbreviationCell = abbreviation;
+          currentAnswers[questionId] = state.toLowerCase();
+        } else if (hiddenColumn === 1) {
+          stateCell = state;
+          capitalCell = `<input type="text" id="${questionId}" placeholder="Enter capital">`;
+          abbreviationCell = abbreviation;
+          currentAnswers[questionId] = capital.toLowerCase();
+        } else {
+          stateCell = state;
+          capitalCell = capital;
+          abbreviationCell = `<input type="text" id="${questionId}" placeholder="Enter abbreviation">`;
+          currentAnswers[questionId] = abbreviation.toLowerCase();
+        }
+
+        row.innerHTML = `<td>${stateCell}</td><td>${capitalCell}</td><td>${abbreviationCell}</td>`;
+        tableBody.appendChild(row);
+
+        currentQuiz.push({
+          id: questionId,
+          state: state,
+          capital: capital,
+          abbreviation: abbreviation,
+          hiddenColumn: hiddenColumn,
+          correctAnswer: [state, capital, abbreviation][hiddenColumn]
+        });
+      });
+    }
+
+    function checkAnswers() {
+      let correct = 0;
+      const total = Object.keys(currentAnswers).length;
+
+      for (let id in currentAnswers) {
+        const input = document.getElementById(id);
+        if (!input) continue;
+
+        const userAnswer = input.value.toLowerCase().trim();
+        const correctAnswer = currentAnswers[id];
+
+        let isCorrect = false;
+        if (userAnswer === correctAnswer) {
+          isCorrect = true;
+        } else if (
+          correctAnswer.includes(' ') &&
+          userAnswer.replace(/\s+/g, '') === correctAnswer.replace(/\s+/g, '')
+        ) {
+          isCorrect = true;
+        } else if (
+          correctAnswer === 'saint paul' &&
+          (userAnswer === 'st. paul' || userAnswer === 'st paul')
+        ) {
+          isCorrect = true;
+        } else if (
+          correctAnswer.includes('.') &&
+          userAnswer.replace(/\./g, '') === correctAnswer.replace(/\./g, '')
+        ) {
+          isCorrect = true;
+        }
+
+        if (isCorrect) {
+          input.className = 'correct';
+          correct++;
+        } else if (userAnswer !== '') {
+          input.className = 'incorrect';
+        }
+      }
+
+      const percentage = Math.round((correct / total) * 100);
+      let grade = '';
+      if (percentage >= 90) grade = 'A';
+      else if (percentage >= 80) grade = 'B';
+      else if (percentage >= 70) grade = 'C';
+      else if (percentage >= 60) grade = 'D';
+      else grade = 'F';
+
+      document.getElementById('score').innerHTML = `Score: ${correct}/${total} (${percentage}%) - Grade: ${grade}`;
+    }
+
+    function clearAll() {
+      for (let id in currentAnswers) {
+        const input = document.getElementById(id);
+        if (input) {
+          input.value = '';
+          input.className = '';
+        }
+      }
+      document.getElementById('score').innerHTML = '';
+    }
+
+    function showAnswers() {
+      currentQuiz.forEach((question) => {
+        const input = document.getElementById(question.id);
+        if (input) {
+          input.value = question.correctAnswer;
+          input.className = 'correct';
+        }
+      });
+      document.getElementById('score').innerHTML = 'All answers shown!';
+    }
+
+    function newQuiz() {
+      generateQuiz();
+      document.getElementById('score').innerHTML = '';
+    }
+
+    window.onload = function () {
+      generateQuiz();
+    };
+
+    document.addEventListener('keypress', function (event) {
+      if (event.key === 'Enter') {
+        checkAnswers();
+      }
+    });
+  </script>
+</body>
+</html>
